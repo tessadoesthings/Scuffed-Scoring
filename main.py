@@ -10,8 +10,8 @@ def open_latest(path):
     log = open("latest.log", 'r')
 
     # skip the intro lines
-    for i in range(356):
-        log.readline()
+    #for i in range(356):
+    #    log.readline()
 
     return log
 
@@ -101,7 +101,7 @@ print("Launching Scuffed%......")
 print("MC Username of Admin: ")
 admin = input()
 print("Log File Path: ")
-path = input()
+path = input().replace("\\", '/')
 
 #running match
 run_game(admin, path)
