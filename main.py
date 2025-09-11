@@ -1,8 +1,25 @@
 from player import Player
 import os
+import time
+from tkinter import *
 
 playersDict = {}
 playersLogged = []
+admin_key = []
+path_key = []
+pos = []
+
+def starting_input():
+    print()
+
+    admin_key.append(admin_var.get())
+    path_key.append(path_var.get().replace("\\", '/'))
+
+    print(admin_key[0])
+    print(path_key[0])
+
+    root.destroy()
+
 
 def open_latest(path):
     running = False
@@ -65,19 +82,43 @@ def score_advancement(name, adv):
     player = playersDict[name]
     player.get_advancement(adv)
 
+def scores_to_string():
+    scores = ""
+    for player in playersLogged:
+        current = playersDict[player]
+        scores = scores + current.get_name() + ": " + str(current.get_score()) +"\n"
+
+    return scores
+
+#def clear_text():
+    #score_display.delete("1.0", "end")
+
+def score_update_loop():
+    #clear_text()
+
+    run_game(admin_key[0], path_key[0])
+    string_scores = scores_to_string()
+    score_text.insert(END, string_scores)
+    score_display.update()
+    print("-----------------------------------------------------------")
+    print()
+    print()
+    time.sleep(59)
+    score_display.after(1000, score_update_loop())
+
 def run_game(admin, path):
+    print("looped")
     running = True
     log = open_latest(path)
-    linecount = 356
     # check scores while running
     while running:
         next = log.readline()
-        linecount += 1
+        pos[0] += 1
         #print("reading line", linecount)
 
         #check if file ended
-        #if next == "":
-        #    running = False
+        if next == "":
+            running = False
 
         #handle the next line
         line = next[33:]
@@ -95,16 +136,46 @@ def run_game(admin, path):
             reset_players()
     log.close()
 
-
 #setup
 print("Launching Scuffed%......")
-print("MC Username of Admin: ")
-admin = input()
-print("Log File Path: ")
-path = input().replace("\\", '/')
+pos.append(0)
+running = True
+
+#Launch the Window
+root = Tk()
+head = Label(root, text="Scuffed% Scoring Window")
+
+admin_var = StringVar()
+path_var = StringVar()
+
+#name_entry = tk.Entry(root,textvariable = name_var, font=('calibre',10,'normal'))
+#passw_entry=tk.Entry(root, textvariable = passw_var, font = ('calibre',10,'normal'), show = '*')
+admin_prompt = Label(root, text="Admin MC Username").grid(row = 1)
+admin_entry = Entry(root, textvariable=admin_var).grid(row = 1, column = 1)
+
+path_prompt = Label(root, text="Path to log file").grid(row = 2)
+path_entry = Entry(root, textvariable=path_var).grid(row = 2, column = 1)
+
+submit_button=Button(root,text = 'Submit', command = starting_input).grid(row = 3, column = 1)
+root.mainloop()
 
 #running match
-run_game(admin, path)
+score_display = Tk()
+score_display.title("Scuffed% Scoring Window")
+score_display.geometry("200x200")
+
+score_text = Text(score_display)
+score_text.pack()
+
+score_display.after(100, run_game(admin_key[0], path_key[0]))
+string_scores = scores_to_string()
+score_text.insert(END, string_scores)
+score_display.update()
+
+score_display.after(1000, score_update_loop())
+
+score_display.mainloop()
+
 
 
 
