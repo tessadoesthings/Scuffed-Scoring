@@ -4,9 +4,9 @@ import os
 playersDict = {}
 playersLogged = []
 
-def open_latest():
+def open_latest(path):
     running = False
-    os.chdir('C:/Users/Julia/OneDrive/Documents/MultiMC/instances/MCSRRanked-Windows-1.16.1/.minecraft/logs')
+    os.chdir(path)
     log = open("latest.log", 'r')
 
     # skip the intro lines
@@ -16,7 +16,7 @@ def open_latest():
     return log
 
 
-def check_line(line):
+def check_line(line, admin):
     if line[:7] == "[CHAT] " and line[7:8] != "<":
         if line[-6:-1] == "match" or line[-7:-2] == "match" or line[-6:-2] == "mute":
             #print("Match status update")
@@ -24,7 +24,7 @@ def check_line(line):
         elif "blinded" in line:
             #print("blinded")
             return False
-        elif "TessaDoesThings" in line or "Gamerule" in line:
+        elif admin in line or "Gamerule" in line:
             print("organizer")
             return False
         else:
@@ -65,9 +65,9 @@ def score_advancement(name, adv):
     player = playersDict[name]
     player.get_advancement(adv)
 
-def run_game():
+def run_game(admin, path):
     running = True
-    log = open_latest()
+    log = open_latest(path)
     linecount = 356
     # check scores while running
     while running:
@@ -81,7 +81,7 @@ def run_game():
 
         #handle the next line
         line = next[33:]
-        if check_line(line):
+        if check_line(line, admin):
             trimmed_line = line[7:]
             name = get_player_name(trimmed_line)
             adv = get_advancement_name(trimmed_line)
@@ -96,11 +96,19 @@ def run_game():
     log.close()
 
 
+#setup
+print("Launching Scuffed%......")
+print("MC Username of Admin: ")
+admin = input()
+print("Log File Path: ")
+path = input()
+
+#running match
+run_game(admin, path)
+
+
 
 #TESTING CODE
-
-run_game()
-
 #log = open_latest()
 #string = log.readline()
 #trimmed = string[33:]
