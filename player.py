@@ -9,6 +9,7 @@ class Player:
         self.name = name
         self.bestScore = 0
         self.currentAdvancements = AdvancementLog()
+        self.status = "Playing"
 
     def new_match(self):
         self.update_score()
@@ -18,9 +19,18 @@ class Player:
     def get_name(self):
         return self.name
 
+    def get_status(self):
+        return self.status
+
+    def set_status(self, status):
+        self.status = status
+
     def get_score(self):
         self.update_score()
         return self.score
+
+    def get_best_score(self):
+        return self.bestScore
 
     def get_advancement_count(self):
         return self.currentAdvancements.count_adv()
@@ -33,3 +43,6 @@ class Player:
 
     def log_score(self):
         self.scores.append(self.score)
+        if self.score > self.bestScore:
+            self.bestScore = self.score
+        self.score = 0
